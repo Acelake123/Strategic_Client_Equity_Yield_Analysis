@@ -21,10 +21,10 @@ try:
     st.success("Predictive Model connected successfully.") 
 
 except Exception as e:
-    st.error("🚨 CRITICAL ERROR: The app crashed while trying to load the model.")
+    st.error("CRITICAL ERROR: The app crashed while trying to load the model.")
     st.info(f"Technical Details: {e}")
     st.markdown("If the error says `ModuleNotFoundError: No module named 'sklearn'`, open your terminal and run `pip install scikit-learn`.")
-    st.stop() # Stops the page from loading so you can read the error
+    st.stop() 
 
 st.sidebar.header("Client Profile Parameters")
 

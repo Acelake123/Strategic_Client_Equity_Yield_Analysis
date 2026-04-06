@@ -5,6 +5,7 @@
 ![Python](https://img.shields.io/badge/Python-3776AB?style=for-the-badge&logo=python&logoColor=white)
 ![Scikit-learn](https://img.shields.io/badge/Scikit--learn-F7931E?style=for-the-badge&logo=scikit-learn&logoColor=white)
 ![Pandas](https://img.shields.io/badge/Pandas-150458?style=for-the-badge&logo=pandas&logoColor=white)
+![Flask](https://img.shields.io/badge/Flask-000000?style=for-the-badge&logo=flask&logoColor=white)
 ![Streamlit](https://img.shields.io/badge/Streamlit-FF4B4B?style=for-the-badge&logo=streamlit&logoColor=white)
 
 *An End-to-End Predictive Machine Learning Pipeline for Automotive Insurance.*
@@ -102,61 +103,120 @@ To ensure business reliability, the model was evaluated using metrics that refle
 
 ---
 
-### 🚀 Local Installation & Execution
+## Dashboard Previews
 
-This project supports two deployment modes: a **Professional Flask Dashboard** (Custom UI) and a **Streamlit Prototyping Tool**.
+This project ships with **two deployment interfaces** — a professional Flask dashboard for executive use and a Streamlit tool for rapid prototyping and internal validation.
 
-#### **Step 1 — Environment Setup**
-It is highly recommended to use a virtual environment to ensure dependency versioning (specifically for `scikit-learn` and `numpy` compatibility).
+<table>
+  <tr>
+    <td width="50%" align="center">
+      <h3>Custom Flask Dashboard</h3>
+      <p><em>High-end HTML/JS interface connected to the Python ML API — designed for executive presentations.</em></p>
+      <img src="assets/flask-dashboard.png" alt="Custom Flask Dashboard" width="100%"/>
+    </td>
+    <td width="50%" align="center">
+      <h3>Streamlit Prototyping Tool</h3>
+      <p><em>Native Streamlit framework for rapid model testing and internal data science validation.</em></p>
+      <img src="assets/streamlit-dashboard.png" alt="Streamlit Dashboard" width="100%"/>
+    </td>
+  </tr>
+</table>
+
+---
+
+## Repository Structure
+
+```
+Strategic_Client_Equity_Yield_Analysis/
+│
+├── assets/
+│   ├── flask-dashboard.png
+│   ├── image.png
+│   ├── model_dashboard_view_flask.pdf
+│   ├── model_dashboard_view_streamlit.pdf
+│   ├── Strategic client equity & yield analysis.pdf
+│   ├── Strategic_Equity_Prediction_Model.pdf
+│   └── streamlit-dashboard.png
+│
+├── dataset/
+│   └── client_account_metrics.csv
+│
+├── flask_dashboard_deployment/
+│   └── index.html
+│
+├── model/
+│   ├── equity_yield_model.pkl
+│   └── Strategic_Equity_Prediction_Model.ipynb
+│
+├── streamlit_dashboard_deployment/
+│   └── strategic_yield_app.py
+│
+├── .gitignore
+├── app.py
+├── README.md
+└── requirements.txt
+```
+
+---
+
+## Local Installation & Execution
+
+> It is highly recommended to use a virtual environment to ensure dependency versioning — specifically for `scikit-learn` and `numpy` compatibility.
+
+**Step 1 — Clone the Repository**
 ```bash
-git clone [https://github.com/Acelake23/Strategic_Client_Equity_Yield_Analysis.git](https://github.com/Acelake23/Strategic_Client_Equity_Yield_Analysis.git)
+git clone https://github.com/Acelake23/Strategic_Client_Equity_Yield_Analysis.git
 cd Strategic_Client_Equity_Yield_Analysis
+```
 
+**Step 2 — Create & Activate a Virtual Environment**
+```bash
 # Windows
 python -m venv venv
 venv\Scripts\activate
 
 # Mac / Linux
+python -m venv venv
 source venv/bin/activate
-
 ```
 
 **Step 3 — Install Dependencies**
 ```bash
 pip install -r requirements.txt
 ```
-Option A: Launch the Custom Flask Dashboard (Recommended)
-This version uses a high-end, custom HTML/JS interface connected to a Python ML API. It is designed for executive presentations.
 
-Run the Backend Server:
+---
 
-Bash
+**Option A — Custom Flask Dashboard** *(Recommended for presentations)*
+
+```bash
 python app.py
-Access the UI: Open your browser to http://127.0.0.1:5000
-
-Option B: Launch the Streamlit Prototyping Tool
-This version uses the native Streamlit framework for rapid model testing and internal data science validation.
-
-Run the Streamlit App:
-
-Bash
-python -m streamlit run strategic_yield_app.py
-Access the UI: The dashboard will automatically open at http://localhost:8501
-
-🛠 Technical Troubleshooting
-Numpy Version Error: If the model fails to load with an "Incompatible" error, run pip install "numpy<2.0" to fix the version conflict introduced by newer libraries.
-
-TemplateNotFound: If Option A fails, ensure your index.html file is located inside the /customize_dashboard_deployment/ folder.
-
-ModuleNotFoundError: Ensure your (venv) is active in your terminal before running any scripts.
 ```
+Access the UI at: `http://127.0.0.1:5000`
 
-> The dashboard will automatically open in your default web browser at `http://localhost:8501`.
+---
+
+**Option B — Streamlit Prototyping Tool** *(Recommended for internal validation)*
+
+```bash
+python -m streamlit run streamlit_dashboard_deployment/strategic_yield_app.py
+```
+Access the UI at: `http://localhost:8501`
+
+---
+
+## Technical Troubleshooting
+
+| Error | Fix |
+|:------|:----|
+| **Numpy Version Error** — model fails to load with "Incompatible" error | Run `pip install "numpy<2.0"` to resolve the version conflict introduced by newer libraries |
+| **TemplateNotFound** — Option A fails on launch | Ensure `index.html` is located inside the `/flask_dashboard_deployment/` folder |
+| **ModuleNotFoundError** — missing module on script run | Ensure your `(venv)` is active in your terminal before running any scripts |
 
 ---
 
 <div align="center">
 
-Built with Python, Scikit-Learn, Pandas & Streamlit &nbsp;|&nbsp; <a href="https://github.com/Acelake123">Acelake123</a>
+Built with Python, Scikit-Learn, Flask & Streamlit &nbsp;|&nbsp; <a href="https://github.com/Acelake123">Acelake123</a>
 
 </div>

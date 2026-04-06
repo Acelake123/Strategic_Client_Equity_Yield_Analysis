@@ -1,0 +1,819 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Client Equity Predictor</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;600;700&family=Outfit:wght@300;400;500;600&family=Fira+Code:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{margin:0;padding:0;box-sizing:border-box}
+
+:root{
+  --bg:       #f4f0ea;
+  --bg2:      #ece7de;
+  --bg3:      #e1dbd0;
+  --white:    #ffffff;
+  --ink:      #12100e;
+  --ink2:     #2c2926;
+  --ink3:     #6a6460;
+  --ink4:     #aea8a0;
+
+  --sienna:   #c4511a;        
+  --s-dim:    rgba(196,81,26,.09);
+  --s-mid:    rgba(196,81,26,.22);
+
+  --green:    #1a8a4a;        
+  --g-dim:    rgba(26,138,74,.09);
+  --g-mid:    rgba(26,138,74,.22);
+  --g-light:  #e6f4ed;
+
+  --amber:    #b97a10;          
+  --a-dim:    rgba(185,122,16,.09);
+  --a-mid:    rgba(185,122,16,.22);
+  --a-light:  #fdf3e0;
+
+  --blue:     #1a5fc4;     
+  --b-dim:    rgba(26,95,196,.09);
+  --b-mid:    rgba(26,95,196,.22);
+  --b-light:  #e6eef9;
+
+  --purple:   #6b35c4;       
+  --p-dim:    rgba(107,53,196,.09);
+  --p-mid:    rgba(107,53,196,.2);
+  --p-light:  #efe9fb;
+
+  --sidebar:  #141210;
+  --sb2:      #1e1c1a;
+
+  --f-serif:  'Cormorant Garamond',serif;
+  --f-sans:   'Outfit',sans-serif;
+  --f-mono:   'Fira Code',monospace;
+  --r:        8px;
+  --r-lg:     12px;
+}
+
+html,body{height:100%;overflow:hidden;background:var(--bg)}
+body{font-family:var(--f-sans);color:var(--ink);display:flex}
+::-webkit-scrollbar{width:3px}
+::-webkit-scrollbar-thumb{background:var(--bg3);border-radius:2px}
+
+.shell{display:flex;width:100vw;height:100vh}
+
+.side{
+  width:272px;min-width:272px;
+  background:var(--sidebar);
+  display:flex;flex-direction:column;
+  border-right:1px solid rgba(255,255,255,.05);
+}
+
+.sb-brand{
+  padding:22px 22px 18px;
+  border-bottom:1px solid rgba(255,255,255,.07);
+  display:flex;align-items:center;gap:11px;
+}
+
+.brand-icon{
+  width:32px;height:32px;
+  background:var(--s-dim);
+  border:1px solid rgba(196,81,26,.3);
+  border-radius:7px;
+  display:flex;align-items:center;justify-content:center;
+  flex-shrink:0;
+}
+
+.brand-icon svg{width:15px;height:15px}
+
+.brand-words .name{
+  font-family:var(--f-serif);
+  font-size:17px;font-weight:600;
+  color:#f4f0ea;letter-spacing:.01em;line-height:1;
+}
+
+.brand-words .sub{
+  margin-top:3px;
+  font-family:var(--f-mono);font-size:8.5px;font-weight:300;
+  color:rgba(255,255,255,.22);letter-spacing:.13em;text-transform:uppercase;
+}
+
+.sb-body{flex:1;overflow-y:auto;padding:18px 18px 10px}
+
+.sb-sec{margin-bottom:22px}
+
+.sb-sec-head{
+  display:flex;align-items:center;gap:8px;
+  margin-bottom:15px;
+}
+
+.sb-sec-bar{width:3px;height:14px;border-radius:2px;flex-shrink:0}
+.bar-financial{background:var(--sienna)}
+.bar-policy   {background:var(--blue)}
+.bar-demo     {background:var(--purple)}
+
+.sb-sec-title{
+  font-family:var(--f-sans);
+  font-size:11.5px;font-weight:600;
+  letter-spacing:.02em;text-transform:uppercase;
+}
+.title-financial{color:rgba(196,81,26,.9)}
+.title-policy   {color:rgba(74,148,245,.85)}
+.title-demo     {color:rgba(161,107,245,.85)}
+
+.f{margin-bottom:13px}
+.f-lbl{
+  display:block;font-size:10.5px;font-weight:400;
+  color:rgba(255,255,255,.32);margin-bottom:5px;
+}
+
+.stepper{
+  display:flex;align-items:center;
+  background:var(--sb2);
+  border:1px solid rgba(255,255,255,.1);
+  border-radius:var(--r);overflow:hidden;
+}
+
+.stepper input[type=number]{
+  flex:1;min-width:0;
+  background:transparent;border:none;
+  color:rgba(255,255,255,.88);
+  font-family:var(--f-mono);font-size:12.5px;font-weight:300;
+  padding:8px 10px;outline:none;
+  -moz-appearance:textfield;
+}
+.stepper input[type=number]::-webkit-inner-spin-button,
+.stepper input[type=number]::-webkit-outer-spin-button{-webkit-appearance:none}
+
+.step-btn{
+  width:32px;height:36px;
+  background:rgba(255,255,255,.04);
+  border:none;border-left:1px solid rgba(255,255,255,.08);
+  color:rgba(255,255,255,.4);
+  font-size:16px;font-weight:300;
+  cursor:pointer;display:flex;align-items:center;justify-content:center;
+  transition:background .15s,color .15s;
+  flex-shrink:0;
+}
+.step-btn:first-child{border-left:none;border-right:1px solid rgba(255,255,255,.08)}
+.step-btn:hover{background:rgba(255,255,255,.09);color:rgba(255,255,255,.8)}
+
+.f select{
+  width:100%;
+  background:var(--sb2);
+  border:1px solid rgba(255,255,255,.1);
+  border-radius:var(--r);
+  color:rgba(255,255,255,.86);
+  font-family:var(--f-mono);font-size:12px;font-weight:300;
+  padding:8px 28px 8px 11px;
+  outline:none;
+  -webkit-appearance:none;appearance:none;cursor:pointer;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='9' height='5'%3E%3Cpath d='M0 0l4.5 5L9 0z' fill='rgba(255,255,255,.24)'/%3E%3C/svg%3E");
+  background-repeat:no-repeat;background-position:right 10px center;
+  transition:border-color .2s;
+}
+.f select:focus{border-color:rgba(196,81,26,.5)}
+.f select option{background:#1e1c1a}
+
+.slider-wrap{padding:4px 0}
+.slider-val{
+  font-family:var(--f-mono);font-size:11px;font-weight:400;
+  color:var(--sienna);margin-bottom:8px;display:block;
+}
+
+input[type=range]{
+  -webkit-appearance:none;appearance:none;
+  width:100%;height:3px;
+  background:rgba(255,255,255,.12);
+  border-radius:2px;outline:none;cursor:pointer;
+}
+input[type=range]::-webkit-slider-thumb{
+  -webkit-appearance:none;appearance:none;
+  width:14px;height:14px;
+  border-radius:50%;
+  background:var(--sienna);
+  border:2px solid rgba(255,255,255,.15);
+  cursor:pointer;transition:transform .15s;
+}
+input[type=range]::-webkit-slider-thumb:hover{transform:scale(1.2)}
+input[type=range]::-moz-range-thumb{
+  width:14px;height:14px;border-radius:50%;
+  background:var(--sienna);border:2px solid rgba(255,255,255,.15);
+  cursor:pointer;
+}
+
+.sb-foot{
+  padding:12px 18px;
+  border-top:1px solid rgba(255,255,255,.06);
+  display:flex;align-items:center;gap:9px;
+}
+
+.dot{
+  width:6px;height:6px;background:#4ade80;
+  border-radius:50%;flex-shrink:0;
+  box-shadow:0 0 0 0 rgba(74,222,128,.5);
+  animation:rip 2.2s ease-in-out infinite;
+}
+@keyframes rip{70%{box-shadow:0 0 0 6px rgba(74,222,128,0)}100%{box-shadow:0 0 0 0 rgba(74,222,128,0)}}
+
+.foot-lbl{
+  font-family:var(--f-mono);font-size:9px;font-weight:300;
+  color:rgba(255,255,255,.2);letter-spacing:.1em;text-transform:uppercase;
+}
+
+.main{flex:1;display:flex;flex-direction:column;min-width:0;overflow:hidden}
+
+.top{
+  height:56px;
+  background:var(--white);
+  border-bottom:1px solid var(--bg3);
+  display:flex;align-items:center;justify-content:space-between;
+  padding:0 32px;flex-shrink:0;
+}
+
+.top-title{
+  font-family:var(--f-serif);
+  font-size:18px;font-weight:600;
+  color:var(--ink2);letter-spacing:.01em;
+}
+
+.kpi-row{display:flex;gap:10px}
+
+.kpi{
+  display:flex;align-items:center;gap:7px;
+  padding:5px 13px 5px 10px;
+  border-radius:100px;
+  border:1.5px solid;
+}
+
+.kpi-icon{width:7px;height:7px;border-radius:50%;flex-shrink:0}
+
+.kpi-acc{
+  background:var(--g-light);
+  border-color:var(--g-mid);
+}
+.kpi-acc .kpi-icon{background:var(--green)}
+.kpi-acc .kpi-lbl{color:var(--green)}
+.kpi-acc .kpi-num{color:var(--green)}
+
+.kpi-mae{
+  background:var(--a-light);
+  border-color:var(--a-mid);
+}
+.kpi-mae .kpi-icon{background:var(--amber)}
+.kpi-mae .kpi-lbl{color:var(--amber)}
+.kpi-mae .kpi-num{color:var(--amber)}
+
+.kpi-lbl{
+  font-family:var(--f-mono);font-size:8.5px;font-weight:300;
+  letter-spacing:.1em;text-transform:uppercase;
+}
+.kpi-num{
+  font-family:var(--f-mono);font-size:12px;font-weight:500;
+}
+
+.body{flex:1;display:grid;grid-template-columns:1fr 360px;overflow:hidden}
+
+.left{
+  padding:26px 30px;
+  overflow-y:auto;
+  border-right:1px solid var(--bg3);
+  display:flex;flex-direction:column;gap:22px;
+}
+
+.sec-hd{
+  display:flex;align-items:center;gap:10px;
+  margin-bottom:12px;padding-bottom:10px;
+  border-bottom:1px solid var(--bg3);
+}
+
+.sec-bar{width:3px;border-radius:2px;flex-shrink:0}
+.sec-bar-fin {height:16px;background:var(--sienna)}
+.sec-bar-pol {height:16px;background:var(--blue)}
+.sec-bar-dem {height:16px;background:var(--purple)}
+
+.sec-label{
+  font-family:var(--f-sans);
+  font-size:10.5px;font-weight:600;
+  letter-spacing:.06em;text-transform:uppercase;
+}
+.lbl-fin {color:var(--sienna)}
+.lbl-pol {color:var(--blue)}
+.lbl-dem {color:var(--purple)}
+
+.mstrip{
+  display:grid;grid-template-columns:repeat(3,1fr);
+  gap:1px;background:var(--bg3);
+  border:1px solid var(--bg3);border-radius:var(--r-lg);overflow:hidden;
+}
+
+.mc{
+  background:var(--white);padding:15px 17px;
+  transition:background .14s;
+}
+.mc:hover{background:var(--bg)}
+
+.mc-lbl{
+  font-family:var(--f-mono);font-size:8px;font-weight:300;
+  color:var(--ink4);letter-spacing:.1em;text-transform:uppercase;margin-bottom:4px;
+}
+
+.mc-val{
+  font-family:var(--f-mono);font-size:14px;font-weight:500;color:var(--ink);
+}
+.mc-val.c-fin{color:var(--sienna)}
+
+.dtable{
+  background:var(--white);
+  border:1px solid var(--bg3);
+  border-radius:var(--r-lg);overflow:hidden;
+}
+
+.drow{
+  display:flex;align-items:center;justify-content:space-between;
+  padding:11px 17px;
+  border-bottom:1px solid var(--bg2);
+  transition:background .12s;
+}
+.drow:last-child{border-bottom:none}
+.drow:hover{background:var(--bg)}
+
+.dk{font-size:11.5px;font-weight:400;color:var(--ink3)}
+
+.dv{
+  font-family:var(--f-mono);
+  font-size:11.5px;font-weight:400;color:var(--ink2);
+}
+
+.badge{
+  font-family:var(--f-mono);font-size:9.5px;font-weight:400;
+  padding:2px 9px;border-radius:100px;border:1px solid;
+}
+.badge-pol{background:var(--b-light);color:var(--blue);border-color:var(--b-mid)}
+.badge-dem{background:var(--p-light);color:var(--purple);border-color:var(--p-mid)}
+
+.right{
+  display:flex;flex-direction:column;
+  padding:26px 24px;gap:14px;
+  background:var(--bg);overflow-y:auto;
+}
+
+.run-btn{
+  width:100%;padding:13px;
+  background:var(--ink);color:#f4f0ea;
+  border:none;border-radius:var(--r);
+  font-family:var(--f-sans);font-size:13px;font-weight:500;
+  letter-spacing:.03em;cursor:pointer;
+  display:flex;align-items:center;justify-content:center;gap:8px;
+  transition:background .18s,transform .12s;
+}
+.run-btn:hover{background:var(--ink2);transform:translateY(-1px)}
+.run-btn:active{transform:translateY(0)}
+.run-btn:disabled{opacity:.38;cursor:not-allowed;transform:none}
+.run-btn svg{width:13px;height:13px;flex-shrink:0}
+
+.prog{height:2px;background:var(--bg3);border-radius:2px;overflow:hidden;display:none}
+.prog.on{display:block}
+.prog-fill{height:100%;width:0;background:var(--sienna);border-radius:2px;animation:fill .9s ease forwards}
+@keyframes fill{to{width:90%}}
+
+.clv-card{
+  background:var(--white);
+  border:1px solid var(--bg3);
+  border-radius:var(--r-lg);
+  padding:22px 22px 20px;
+  display:none;position:relative;overflow:hidden;
+  animation:fup .35s ease both;
+}
+.clv-card.on{display:block}
+@keyframes fup{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
+
+.clv-card::before{
+  content:'';position:absolute;
+  top:0;left:0;right:0;height:3px;
+  background:linear-gradient(90deg,var(--sienna),rgba(196,81,26,.3));
+}
+
+.clv-wm{
+  position:absolute;bottom:-14px;right:10px;
+  font-family:var(--f-serif);font-size:90px;font-weight:700;
+  color:var(--s-dim);line-height:1;
+  pointer-events:none;user-select:none;
+}
+
+.clv-lbl{
+  font-family:var(--f-mono);font-size:8.5px;font-weight:300;
+  color:var(--ink4);letter-spacing:.15em;text-transform:uppercase;margin-bottom:9px;
+}
+
+.clv-num{
+  font-family:var(--f-serif);
+  font-size:48px;font-weight:600;
+  color:var(--sienna);letter-spacing:-.02em;line-height:1;
+  position:relative;
+}
+
+.clv-sub{
+  margin-top:11px;font-size:10.5px;font-weight:300;
+  color:var(--ink4);line-height:1.65;
+}
+
+.hist{background:var(--white);border:1px solid var(--bg3);border-radius:var(--r-lg);overflow:hidden;display:none}
+.hist.on{display:block}
+
+.hist-head{
+  padding:9px 16px;border-bottom:1px solid var(--bg2);
+  font-family:var(--f-mono);font-size:8.5px;font-weight:300;
+  color:var(--ink4);letter-spacing:.12em;text-transform:uppercase;
+}
+
+.hrow{
+  display:flex;align-items:center;justify-content:space-between;
+  padding:9px 16px;border-bottom:1px solid var(--bg2);
+}
+.hrow:last-child{border-bottom:none}
+
+.ht{font-family:var(--f-mono);font-size:10.5px;font-weight:300;color:var(--ink4)}
+.hv{font-family:var(--f-mono);font-size:11.5px;font-weight:500;color:var(--sienna)}
+
+.note{
+  margin-top:auto;
+  padding:13px 14px;
+  background:var(--s-dim);border:1px solid var(--s-mid);border-radius:var(--r);
+  font-size:11px;font-weight:300;color:var(--ink3);line-height:1.65;
+}
+
+.ei{animation:ei .42s ease both}
+@keyframes ei{from{opacity:0;transform:translateY(5px)}to{opacity:1;transform:translateY(0)}}
+.d1{animation-delay:.04s}.d2{animation-delay:.1s}.d3{animation-delay:.16s}
+.d4{animation-delay:.22s}.d5{animation-delay:.28s}
+</style>
+</head>
+<body>
+<div class="shell">
+
+<aside class="side">
+
+  <div class="sb-brand">
+    <div class="brand-icon">
+      <svg viewBox="0 0 15 15" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <path d="M7.5 1L13.5 4.5V10.5L7.5 14L1.5 10.5V4.5L7.5 1Z"
+              stroke="#c4511a" stroke-width="1.2" stroke-linejoin="round"/>
+        <path d="M7.5 5V10M5 7.5H10" stroke="#c4511a" stroke-width="1.2" stroke-linecap="round"/>
+      </svg>
+    </div>
+    <div class="brand-words">
+      <div class="name">EquityPredict</div>
+      <div class="sub">Random Forest · v2.1</div>
+    </div>
+  </div>
+
+  <div class="sb-body">
+
+    <div class="sb-sec">
+      <div class="sb-sec-head">
+        <div class="sb-sec-bar bar-financial"></div>
+        <span class="sb-sec-title title-financial">Financial &amp; Risk Metrics</span>
+      </div>
+
+      <div class="f">
+        <label class="f-lbl">Monthly Premium Auto ($)</label>
+        <div class="stepper">
+          <button class="step-btn" onclick="step('premium',-50)">−</button>
+          <input type="number" id="premium" value="100" min="0" step="50">
+          <button class="step-btn" onclick="step('premium',50)">+</button>
+        </div>
+      </div>
+
+      <div class="f">
+        <label class="f-lbl">Total Claim Amount ($)</label>
+        <div class="stepper">
+          <button class="step-btn" onclick="step('claims',-100)">−</button>
+          <input type="number" id="claims" value="400" min="0" step="100">
+          <button class="step-btn" onclick="step('claims',100)">+</button>
+        </div>
+      </div>
+
+      <div class="f">
+        <label class="f-lbl">Annual Income ($)</label>
+        <div class="stepper">
+          <button class="step-btn" onclick="step('income',-1000)">−</button>
+          <input type="number" id="income" value="55000" min="0" step="1000">
+          <button class="step-btn" onclick="step('income',1000)">+</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="sb-sec">
+      <div class="sb-sec-head">
+        <div class="sb-sec-bar bar-policy"></div>
+        <span class="sb-sec-title title-policy">Policy Profile</span>
+      </div>
+
+      <div class="f">
+        <label class="f-lbl">Number of Policies</label>
+        <div class="slider-wrap">
+          <span class="slider-val" id="pol-val">2</span>
+          <input type="range" id="policies" min="1" max="10" value="2" step="1">
+        </div>
+      </div>
+
+      <div class="f">
+        <label class="f-lbl">Coverage Tier</label>
+        <select id="coverage">
+          <option>Basic</option>
+          <option>Extended</option>
+          <option>Premium</option>
+        </select>
+      </div>
+
+      <div class="f">
+        <label class="f-lbl">Vehicle Class</label>
+        <select id="vehicle">
+          <option>Two-Door Car</option>
+          <option>Four-Door Car</option>
+          <option>SUV</option>
+          <option>Luxury SUV</option>
+          <option>Luxury Car</option>
+          <option>Sports Car</option>
+        </select>
+      </div>
+
+      <div class="f">
+        <label class="f-lbl">Renew Offer Type</label>
+        <select id="offer">
+          <option>Offer1</option>
+          <option>Offer2</option>
+          <option>Offer3</option>
+          <option>Offer4</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="sb-sec">
+      <div class="sb-sec-head">
+        <div class="sb-sec-bar bar-demo"></div>
+        <span class="sb-sec-title title-demo">Demographics</span>
+      </div>
+
+      <div class="f">
+        <label class="f-lbl">Employment Status</label>
+        <select id="employment">
+          <option>Employed</option>
+          <option>Unemployed</option>
+          <option>Medical Leave</option>
+          <option>Disabled</option>
+          <option>Retired</option>
+        </select>
+      </div>
+
+      <div class="f">
+        <label class="f-lbl">Marital Status</label>
+        <select id="marital">
+          <option>Married</option>
+          <option>Single</option>
+          <option>Divorced</option>
+        </select>
+      </div>
+
+      <div class="f">
+        <label class="f-lbl">Education Level</label>
+        <select id="education">
+          <option>High School or Below</option>
+          <option>Bachelor</option>
+          <option>College</option>
+          <option>Master</option>
+          <option>Doctor</option>
+        </select>
+      </div>
+    </div>
+
+  </div>
+
+  <div class="sb-foot">
+    <div class="dot"></div>
+    <span class="foot-lbl">Model Operational</span>
+  </div>
+</aside>
+
+<div class="main">
+
+  <header class="top">
+    <span class="top-title">Strategic Client Equity Predictor</span>
+    <div class="kpi-row">
+      <div class="kpi kpi-acc">
+        <div class="kpi-icon"></div>
+        <span class="kpi-lbl">Accuracy</span>
+        <span class="kpi-num">95.2%</span>
+      </div>
+      <div class="kpi kpi-mae">
+        <div class="kpi-icon"></div>
+        <span class="kpi-lbl">MAE</span>
+        <span class="kpi-num">±373.97</span>
+      </div>
+    </div>
+  </header>
+
+  <div class="body">
+
+    <div class="left">
+
+      <div class="ei d1">
+        <div class="sec-hd">
+          <div class="sec-bar sec-bar-fin"></div>
+          <span class="sec-label lbl-fin">Financial &amp; Risk Metrics</span>
+        </div>
+        <div class="mstrip">
+          <div class="mc">
+            <div class="mc-lbl">Monthly Premium</div>
+            <div class="mc-val c-fin" id="v_premium">$100</div>
+          </div>
+          <div class="mc">
+            <div class="mc-lbl">Total Claims</div>
+            <div class="mc-val" id="v_claims">$400</div>
+          </div>
+          <div class="mc">
+            <div class="mc-lbl">Annual Income</div>
+            <div class="mc-val" id="v_income">$55,000</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="ei d2">
+        <div class="sec-hd">
+          <div class="sec-bar sec-bar-pol"></div>
+          <span class="sec-label lbl-pol">Policy Profile</span>
+        </div>
+        <div class="dtable">
+          <div class="drow">
+            <span class="dk">Number of Policies</span>
+            <span class="dv badge badge-pol" id="v_policies">2</span>
+          </div>
+          <div class="drow">
+            <span class="dk">Coverage Tier</span>
+            <span class="dv badge badge-pol" id="v_coverage">Basic</span>
+          </div>
+          <div class="drow">
+            <span class="dk">Vehicle Class</span>
+            <span class="dv" id="v_vehicle">Two-Door Car</span>
+          </div>
+          <div class="drow">
+            <span class="dk">Renew Offer Type</span>
+            <span class="dv badge badge-pol" id="v_offer">Offer1</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="ei d3">
+        <div class="sec-hd">
+          <div class="sec-bar sec-bar-dem"></div>
+          <span class="sec-label lbl-dem">Demographics</span>
+        </div>
+        <div class="dtable">
+          <div class="drow">
+            <span class="dk">Employment Status</span>
+            <span class="dv badge badge-dem" id="v_employment">Employed</span>
+          </div>
+          <div class="drow">
+            <span class="dk">Marital Status</span>
+            <span class="dv badge badge-dem" id="v_marital">Married</span>
+          </div>
+          <div class="drow">
+            <span class="dk">Education Level</span>
+            <span class="dv" id="v_education">High School or Below</span>
+          </div>
+        </div>
+      </div>
+
+    </div>
+
+    <div class="right">
+
+      <div class="ei d4">
+        <button class="run-btn" id="runBtn" onclick="runAnalysis()">
+          <svg viewBox="0 0 13 13" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <circle cx="6.5" cy="6.5" r="5.5" stroke="rgba(255,255,255,.35)" stroke-width="1"/>
+            <path d="M5 4l4 2.5L5 9V4z" fill="white"/>
+          </svg>
+          Run Predictive Analysis
+        </button>
+      </div>
+
+      <div class="prog" id="prog"><div class="prog-fill"></div></div>
+
+      <div class="clv-card" id="clvCard">
+        <div class="clv-wm">CLV</div>
+        <div class="clv-lbl">Forecasted Client Equity · Yield</div>
+        <div class="clv-num" id="clvVal">$0.00</div>
+        <div class="clv-sub">
+          Projected aggregate revenue over policyholder lifespan — derived from Random Forest regression on 10-year cohort data.
+        </div>
+      </div>
+
+      <div class="hist ei d5" id="histBlock">
+        <div class="hist-head">Run History</div>
+        <div id="histRows"></div>
+      </div>
+
+      <div class="note ei d5">
+        Adjust any sidebar parameter to observe sensitivity in the Yield output. All 10 model features are sent to the RF estimator on each run.
+      </div>
+
+    </div>
+  </div>
+</div>
+</div>
+
+<script>
+
+function step(id, delta) {
+  const el = document.getElementById(id);
+  const v  = parseFloat(el.value) || 0;
+  el.value = Math.max(0, v + delta);
+  el.dispatchEvent(new Event('input'));
+}
+
+document.getElementById('policies').addEventListener('input', function() {
+  document.getElementById('pol-val').textContent = this.value;
+  document.getElementById('v_policies').textContent = this.value;
+});
+
+const syncMap = {
+  premium:    { out:'v_premium',    fmt: v => '$'+Number(v).toLocaleString() },
+  claims:     { out:'v_claims',     fmt: v => '$'+Number(v).toLocaleString() },
+  income:     { out:'v_income',     fmt: v => '$'+Number(v).toLocaleString() },
+  coverage:   { out:'v_coverage',   fmt: v => v },
+  vehicle:    { out:'v_vehicle',    fmt: v => v },
+  offer:      { out:'v_offer',      fmt: v => v },
+  employment: { out:'v_employment', fmt: v => v },
+  marital:    { out:'v_marital',    fmt: v => v },
+  education:  { out:'v_education',  fmt: v => v },
+};
+
+Object.keys(syncMap).forEach(id => {
+  document.getElementById(id).addEventListener('input', function() {
+    document.getElementById(syncMap[id].out).textContent = syncMap[id].fmt(this.value);
+  });
+});
+
+const runLog = [];
+
+async function runAnalysis() {
+  const btn  = document.getElementById('runBtn');
+  const prog = document.getElementById('prog');
+  const card = document.getElementById('clvCard');
+  const hist = document.getElementById('histBlock');
+
+  btn.disabled = true;
+  card.classList.remove('on');
+  prog.innerHTML = '<div class="prog-fill"></div>';
+  prog.classList.add('on');
+
+  const payload = {
+    'Monthly Premium Auto':  parseFloat(document.getElementById('premium').value),
+    'Total Claim Amount':    parseFloat(document.getElementById('claims').value),
+    'Income':                parseFloat(document.getElementById('income').value),
+    'Number of Policies':    parseFloat(document.getElementById('policies').value),
+    'Coverage':              document.getElementById('coverage').value,
+    'Vehicle Class':         document.getElementById('vehicle').value,
+    'Renew Offer Type':      document.getElementById('offer').value,
+    'EmploymentStatus':      document.getElementById('employment').value,
+    'Marital Status':        document.getElementById('marital').value,
+    'Education':             document.getElementById('education').value,
+  };
+
+  try {
+    const res  = await fetch('/predict', {
+      method:'POST',
+      headers:{'Content-Type':'application/json'},
+      body: JSON.stringify(payload)
+    });
+    const data = await res.json();
+
+    setTimeout(() => {
+      prog.classList.remove('on');
+      btn.disabled = false;
+
+      if (data.success) {
+        const fmt = '$' + data.clv.toLocaleString(undefined, {minimumFractionDigits:2, maximumFractionDigits:2});
+        document.getElementById('clvVal').textContent = fmt;
+        card.classList.add('on');
+
+        const t = new Date().toLocaleTimeString([],{hour:'2-digit',minute:'2-digit',second:'2-digit'});
+        runLog.unshift({t, v:fmt});
+        if (runLog.length > 4) runLog.pop();
+        document.getElementById('histRows').innerHTML =
+          runLog.map(r=>`<div class="hrow"><span class="ht">${r.t}</span><span class="hv">${r.v}</span></div>`).join('');
+        hist.classList.add('on');
+      }
+    }, 950);
+
+  } catch {
+    setTimeout(() => {
+      prog.classList.remove('on');
+      btn.disabled = false;
+      alert('Connection error — ensure app.py is running on /predict.');
+    }, 400);
+  }
+}
+</script>
+</body>
+</html>
